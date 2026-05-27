@@ -1,0 +1,58 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Мои курсы — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <h1>Мои курсы</h1>
+  <a href="{{ url_for('courses.catalog') }}" class="btn btn-outline">+ Записаться на новый</a>
+</div>
+
+{% if enrollments %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Курс</th>
+          <th>Инструктор</th>
+          <th>Прогресс</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in enrollments %}
+          <tr>
+            <td>
+              <strong>{{ e.course.title }}</strong><br>
+              <small class="muted">Записан: {{ e.enrolled_at.strftime('%d.%m.%Y') }}</small>
+            </td>
+            <td>{{ e.course.instructor.full_name }}</td>
+            <td style="min-width: 180px;">
+              <div class="flex items-center gap-2">
+                <div class="progress" style="flex: 1;"><span style="width: {{ e.progress_percent }}%"></span></div>
+                <strong>{{ e.progress_percent }}%</strong>
+              </div>
+            </td>
+            <td>
+              {% if e.is_completed %}
+                <span class="chip chip-success">Завершён</span>
+              {% else %}
+                <span class="chip">В процессе</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('courses.learn', slug=e.course.slug) }}" class="btn btn-primary btn-sm">Открыть</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="emoji">📚</div>
+    <h3>Вы ещё не записаны на курсы</h3>
+    <a href="{{ url_for('courses.catalog') }}" class="btn btn-gradient mt-2">Открыть каталог</a>
+  </div>
+{% endif %}
+{% endblock %}

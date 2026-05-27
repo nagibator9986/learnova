@@ -1,0 +1,109 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Админ-панель — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <div>
+    <h1>Админ-панель</h1>
+    <p class="muted">Контроль платформы в одном месте.</p>
+  </div>
+</div>
+
+<div class="stats-grid mb-4">
+  <div class="stat-card">
+    <div class="accent">👥</div>
+    <div class="label">Пользователей</div>
+    <div class="value">{{ stats.users }}</div>
+    <small class="muted">{{ stats.students }} студ. / {{ stats.instructors }} инстр.</small>
+  </div>
+  <div class="stat-card">
+    <div class="accent">🎓</div>
+    <div class="label">Курсов</div>
+    <div class="value">{{ stats.courses_total }}</div>
+    <small class="muted">{{ stats.courses_published }} опубликовано</small>
+  </div>
+  <div class="stat-card">
+    <div class="accent">📚</div>
+    <div class="label">Уроков</div>
+    <div class="value">{{ stats.lessons }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="accent">✅</div>
+    <div class="label">Записей на курсы</div>
+    <div class="value">{{ stats.enrollments }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="accent">⭐</div>
+    <div class="label">Средний рейтинг</div>
+    <div class="value">{{ stats.avg_rating }}</div>
+    <small class="muted">{{ stats.reviews }} отзывов</small>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1fr; gap: 24px;">
+  <div class="card">
+    <h2 style="font-size: 1.2rem;">Топ-курсы по записям</h2>
+    {% if top_courses %}
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for c, count in top_courses %}
+          <div class="flex items-center gap-2" style="padding: 10px 0; border-bottom: 1px solid var(--color-line);">
+            <div style="flex: 1; min-width: 0;">
+              <a href="{{ url_for('courses.detail', slug=c.slug) }}" style="color: inherit;">
+                <strong style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ c.title }}</strong>
+              </a>
+              <small class="muted">{{ c.instructor.full_name }}</small>
+            </div>
+            <span class="chip">{{ count }} учен.</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Пока нет записей на курсы.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="font-size: 1.2rem;">Свежие пользователи</h2>
+    {% for u in recent_users %}
+      <div class="flex items-center gap-2" style="padding: 10px 0; border-bottom: 1px solid var(--color-line);">
+        <span class="avatar">{% if u.avatar %}<img src="{{ url_for('static', filename=u.avatar) }}">{% else %}{{ u.initials }}{% endif %}</span>
+        <div style="flex: 1; min-width: 0;">
+          <strong style="display: block;">{{ u.full_name }}</strong>
+          <small class="muted">{{ u.email }} · {{ u.role }}</small>
+        </div>
+        <small class="muted">{{ u.created_at.strftime('%d.%m') }}</small>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card mt-3">
+  <div class="flex justify-between items-center mb-2">
+    <h2 style="font-size: 1.2rem; margin: 0;">Свежие курсы</h2>
+    <a href="{{ url_for('admin.courses') }}" class="btn btn-outline btn-sm">Все курсы →</a>
+  </div>
+  <div class="table-wrap" style="border: 0;">
+    <table class="table">
+      <thead>
+        <tr><th>Курс</th><th>Инструктор</th><th>Статус</th><th>Создан</th></tr>
+      </thead>
+      <tbody>
+        {% for c in recent_courses %}
+          <tr>
+            <td><strong>{{ c.title }}</strong></td>
+            <td>{{ c.instructor.full_name }}</td>
+            <td>
+              {% if c.is_published %}
+                <span class="chip chip-success">Опубликован</span>
+              {% else %}
+                <span class="chip chip-warning">Черновик</span>
+              {% endif %}
+            </td>
+            <td>{{ c.created_at.strftime('%d.%m.%Y') }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<section class="course-hero">
+  <div class="container">
+    <div style="max-width: 780px;">
+      {% if course.category %}
+        <span class="chip" style="background: rgba(255,255,255,0.15); color: white;">{{ course.category.icon }} {{ course.category.name }}</span>
+      {% endif %}
+      <h1 class="mt-2">{{ course.title }}</h1>
+      <p class="short">{{ course.short_description }}</p>
+      <div class="meta-row mt-2">
+        {% if course.average_rating %}
+          <span><span class="stars sm">{% for i in range(5) %}{{ '★' if i < course.average_rating|round(0, 'common')|int else '☆' }}{% endfor %}</span> <strong>{{ course.average_rating }}</strong> ({{ course.review_count }} {{ 'отзыв' if course.review_count == 1 else 'отзывов' }})</span>
+        {% endif %}
+        <span>👥 <strong>{{ course.student_count }}</strong> учеников</span>
+        <span>🎬 <strong>{{ course.lesson_count }}</strong> уроков</span>
+        <span>⏱ <strong>{{ course.total_duration_human }}</strong></span>
+        <span>📊 <strong>{{ course.level_label }}</strong></span>
+        <span>🌐 {{ course.language }}</span>
+      </div>
+      <div class="meta-row mt-3">
+        <span class="avatar">
+          {% if course.instructor.avatar %}<img src="{{ url_for('static', filename=course.instructor.avatar) }}" alt="">{% else %}{{ course.instructor.initials }}{% endif %}
+        </span>
+        <span>Инструктор: <strong>{{ course.instructor.full_name }}</strong></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container course-layout">
+    <div>
+      <div class="card">
+        <h2>О курсе</h2>
+        <div class="prose">{{ course.description | safe_html }}</div>
+      </div>
+
+      <div class="card mt-3">
+        <h2>Программа курса</h2>
+        <p class="muted">{{ course.lesson_count }} уроков · {{ course.total_duration_human }}</p>
+        <div style="border: 1px solid var(--color-line); border-radius: var(--radius); overflow: hidden; margin-top: 16px;">
+          {% for lesson in course.lessons %}
+            <div class="curriculum-item">
+              <div class="order">{{ loop.index }}</div>
+              <div class="info">
+                <strong>{{ lesson.title }}</strong>
+                <small>{{ lesson.duration_minutes }} мин{% if lesson.description %} · {{ lesson.description }}{% endif %}</small>
+              </div>
+              {% if lesson.is_free_preview %}
+                <span class="chip chip-success">Бесплатно</span>
+              {% else %}
+                <span class="muted" style="font-size: 1.1rem;">🔒</span>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="empty" style="border: 0; padding: 30px;">
+              <p>Уроки скоро появятся.</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <h2>Отзывы</h2>
+        {% if course.average_rating %}
+          <div class="flex items-center gap-3 mb-3">
+            <div style="font-family: var(--font-display); font-size: 3rem; line-height: 1; font-weight: 700;">{{ course.average_rating }}</div>
+            <div>
+              <div class="stars">{% for i in range(5) %}{{ '★' if i < course.average_rating|round(0, 'common')|int else '☆' }}{% endfor %}</div>
+              <small class="muted">{{ course.review_count }} отзывов</small>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if current_user.is_authenticated and enrollment and not has_reviewed %}
+          <form method="post" action="{{ url_for('courses.add_review', slug=course.slug) }}" class="card-flat" style="background: var(--color-surface-2); margin-bottom: 20px;">
+            {{ review_form.hidden_tag() }}
+            <h4 style="font-family: var(--font-body); margin-bottom: 12px;">Оставить отзыв</h4>
+            <div class="form-row">
+              <label>Оценка</label>
+              <div class="rating-input">
+                {% for i in [5,4,3,2,1] %}
+                  <input type="radio" name="rating" id="r{{ i }}" value="{{ i }}" {{ 'checked' if i == 5 }}>
+                  <label for="r{{ i }}">★</label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Комментарий</label>
+              {{ review_form.comment(rows=3, placeholder='Поделитесь впечатлениями') }}
+            </div>
+            <button class="btn btn-primary">Опубликовать</button>
+          </form>
+        {% endif %}
+
+        {% if reviews %}
+          {% for r in reviews %}
+            <div class="review-item">
+              <span class="avatar avatar-lg">
+                {% if r.user.avatar %}<img src="{{ url_for('static', filename=r.user.avatar) }}" alt="">{% else %}{{ r.user.initials }}{% endif %}
+              </span>
+              <div class="body">
+                <div class="head">
+                  <strong>{{ r.user.full_name }}</strong>
+                  <span class="stars sm">{% for i in range(5) %}{{ '★' if i < r.rating else '☆' }}{% endfor %}</span>
+                  <small class="muted">{{ r.created_at.strftime('%d.%m.%Y') }}</small>
+                </div>
+                <p style="margin: 0;">{{ r.comment }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">Пока нет отзывов. Будьте первым!</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside>
+      <div class="course-side-card">
+        {% if course.cover_image %}
+          <img src="{{ url_for('static', filename=course.cover_image) }}" alt="{{ course.title }}" style="border-radius: var(--radius); margin-bottom: 16px;">
+        {% else %}
+          <div style="aspect-ratio: 16/9; background: var(--gradient-card); border-radius: var(--radius); display: grid; place-items: center; font-size: 4rem; margin-bottom: 16px;">
+            {{ course.category.icon if course.category else '🎓' }}
+          </div>
+        {% endif %}
+
+        <div class="price">
+          {% if course.is_free %}Бесплатно{% else %}{{ "{:,.0f}".format(course.price|float).replace(',', ' ') }} ₸{% endif %}
+        </div>
+
+        {% if enrollment %}
+          <div class="chip chip-success mb-2">✓ Вы записаны на курс</div>
+          {% if course.lessons %}
+            <a href="{{ url_for('courses.learn', slug=course.slug) }}" class="btn btn-gradient btn-block btn-lg">Продолжить обучение</a>
+          {% endif %}
+          <div class="mt-3">
+            <small class="muted">Ваш прогресс</small>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="progress" style="flex: 1;"><span style="width: {{ enrollment.progress_percent }}%"></span></div>
+              <strong>{{ enrollment.progress_percent }}%</strong>
+            </div>
+          </div>
+        {% elif current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('courses.enroll', slug=course.slug) }}">
+            {{ review_form.hidden_tag() }}
+            <button class="btn btn-gradient btn-block btn-lg">Записаться на курс</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-gradient btn-block btn-lg">Войдите, чтобы записаться</a>
+        {% endif %}
+
+        <ul style="list-style: none; padding: 20px 0 0; margin: 20px 0 0; border-top: 1px solid var(--color-line); display: flex; flex-direction: column; gap: 10px; font-size: .92rem;">
+          <li>🎬 {{ course.lesson_count }} уроков</li>
+          <li>⏱ {{ course.total_duration_human }} обучения</li>
+          <li>📊 Уровень: {{ course.level_label }}</li>
+          <li>🌐 Язык: {{ course.language }}</li>
+          <li>♾ Пожизненный доступ</li>
+          <li>📱 С любого устройства</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

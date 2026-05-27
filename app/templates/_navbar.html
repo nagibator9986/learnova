@@ -1,0 +1,39 @@
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('main.index') }}" class="brand">
+      <span class="brand-mark">L</span>
+      {{ APP_NAME }}
+    </a>
+
+    <div class="nav-links">
+      <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' else '' }}">Главная</a>
+      <a href="{{ url_for('courses.catalog') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('courses.') else '' }}">Курсы</a>
+      <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint == 'main.about' else '' }}">О платформе</a>
+      {% if current_user.is_authenticated and (current_user.is_instructor or current_user.is_admin) %}
+        <a href="{{ url_for('instructor.dashboard') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('instructor.') else '' }}">Преподавание</a>
+      {% endif %}
+      {% if current_user.is_authenticated and current_user.is_admin %}
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') else '' }}">Админка</a>
+      {% endif %}
+    </div>
+
+    <div class="nav-actions">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('profile.dashboard') }}" class="btn btn-ghost btn-sm" style="display: flex; align-items: center; gap: 8px;">
+          <span class="avatar">
+            {% if current_user.avatar %}<img src="{{ url_for('static', filename=current_user.avatar) }}" alt="">{% else %}{{ current_user.initials }}{% endif %}
+          </span>
+          <span style="max-width: 140px; overflow: hidden; text-overflow: ellipsis;">{{ current_user.full_name }}</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm">Выйти</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Войти</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-gradient btn-sm">Регистрация</a>
+      {% endif %}
+    </div>
+
+    <button class="menu-toggle" aria-label="Меню">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+</nav>

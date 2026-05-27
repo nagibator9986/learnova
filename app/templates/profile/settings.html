@@ -1,0 +1,61 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Настройки — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <h1>Настройки профиля</h1>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1fr; gap: 24px;">
+  <div class="card">
+    <h2>Личные данные</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="flex items-center gap-3 mb-3">
+        <span class="avatar avatar-xl">
+          {% if current_user.avatar %}<img src="{{ url_for('static', filename=current_user.avatar) }}" alt="">{% else %}{{ current_user.initials }}{% endif %}
+        </span>
+        <div style="flex: 1;">
+          <label>{{ form.avatar.label.text }}</label>
+          {{ form.avatar() }}
+          <div class="form-help">PNG, JPG, WEBP до 8 МБ</div>
+        </div>
+      </div>
+      <div class="form-row">
+        {{ form.full_name.label }}
+        {{ form.full_name() }}
+      </div>
+      <div class="form-row">
+        {{ form.bio.label }}
+        {{ form.bio(rows=4, placeholder='Расскажите о себе') }}
+      </div>
+      <div class="form-row">
+        <label>Email</label>
+        <input type="text" value="{{ current_user.email }}" disabled style="background: var(--color-surface-2);">
+        <div class="form-help">Email нельзя изменить</div>
+      </div>
+      {{ form.submit(class_='btn btn-primary') }}
+    </form>
+  </div>
+
+  <div class="card" style="align-self: start;">
+    <h2>Смена пароля</h2>
+    <form method="post" action="{{ url_for('profile.change_password') }}" novalidate>
+      {{ password_form.hidden_tag() }}
+      <div class="form-row">
+        {{ password_form.current_password.label }}
+        {{ password_form.current_password() }}
+      </div>
+      <div class="form-row">
+        {{ password_form.new_password.label }}
+        {{ password_form.new_password() }}
+      </div>
+      <div class="form-row">
+        {{ password_form.confirm.label }}
+        {{ password_form.confirm() }}
+      </div>
+      {{ password_form.submit(class_='btn btn-outline') }}
+    </form>
+  </div>
+</div>
+{% endblock %}

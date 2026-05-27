@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ current_lesson.title }} — {{ course.title }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="learn-layout">
+  <div class="learn-main">
+    <div class="flex items-center justify-between mb-3" style="flex-wrap: wrap; gap: 10px;">
+      <div>
+        <small class="muted"><a href="{{ url_for('courses.detail', slug=course.slug) }}">← {{ course.title }}</a></small>
+        <h1 style="font-size: 1.8rem; margin: 6px 0 0;">{{ current_lesson.title }}</h1>
+      </div>
+      {% if enrollment %}
+        <div style="min-width: 220px;">
+          <small class="muted">Прогресс курса</small>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="progress" style="flex: 1;"><span style="width: {{ enrollment.progress_percent }}%"></span></div>
+            <strong>{{ enrollment.progress_percent }}%</strong>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="video-wrap">
+      {% if current_lesson.embed_url %}
+        <iframe src="{{ current_lesson.embed_url }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      {% else %}
+        <div class="video-placeholder">{{ current_lesson.title }}</div>
+      {% endif %}
+    </div>
+
+    {% if current_lesson.description %}
+      <p class="muted mb-3">{{ current_lesson.description }}</p>
+    {% endif %}
+
+    {% if current_lesson.content %}
+      <div class="prose mb-4">{{ current_lesson.content | safe_html }}</div>
+    {% endif %}
+
+    {% if enrollment %}
+      <div class="flex gap-2 mt-3">
+        {% if current_lesson.id in completed_ids %}
+          <span class="chip chip-success">✓ Урок завершён</span>
+        {% else %}
+          <form method="post" action="{{ url_for('courses.complete_lesson', slug=course.slug, lesson_id=current_lesson.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-gradient">Отметить как пройденный →</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="learn-side">
+    <div style="padding: 0 24px 18px; border-bottom: 1px solid var(--color-line);">
+      <small class="muted">Программа курса</small>
+      <h3 style="font-size: 1rem; margin: 4px 0 0;">{{ course.lesson_count }} уроков</h3>
+    </div>
+    <div>
+      {% for lesson in course.lessons %}
+        <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=lesson.id) }}"
+           class="lesson-list-item {{ 'active' if lesson.id == current_lesson.id }} {{ 'completed' if lesson.id in completed_ids }}">
+          <div class="order">{{ lesson.id in completed_ids and '✓' or loop.index }}</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ lesson.title }}</div>
+            <small class="muted">{{ lesson.duration_minutes }} мин</small>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+<article class="course-card">
+  <a href="{{ url_for('courses.detail', slug=course.slug) }}" class="course-cover">
+    {% if course.cover_image %}
+      <img src="{{ url_for('static', filename=course.cover_image) }}" alt="{{ course.title }}">
+    {% else %}
+      <span class="emoji-cover">{{ course.category.icon if course.category else '🎓' }}</span>
+    {% endif %}
+    <span class="level-badge">{{ course.level_label }}</span>
+  </a>
+  <div class="course-body">
+    <div class="course-meta">
+      {% if course.category %}<span>{{ course.category.name }}</span>{% endif %}
+      <span>· {{ course.lesson_count }} уроков</span>
+      <span>· {{ course.total_duration_human }}</span>
+    </div>
+    <h3 class="course-title">
+      <a href="{{ url_for('courses.detail', slug=course.slug) }}">{{ course.title }}</a>
+    </h3>
+    <p class="course-desc">{{ course.short_description }}</p>
+    <div class="course-footer">
+      <div class="instructor-mini">
+        <span class="avatar">
+          {% if course.instructor.avatar %}<img src="{{ url_for('static', filename=course.instructor.avatar) }}" alt="">{% else %}{{ course.instructor.initials }}{% endif %}
+        </span>
+        <span>{{ course.instructor.full_name }}</span>
+      </div>
+      {% if course.average_rating %}
+        <div title="Средняя оценка">
+          <span class="stars sm">{% for i in range(5) %}{{ '★' if i < course.average_rating|round(0, 'common')|int else '☆' }}{% endfor %}</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="course-footer">
+      <span class="course-price {{ 'free' if course.is_free else '' }}">
+        {% if course.is_free %}Бесплатно{% else %}{{ "{:,.0f}".format(course.price|float).replace(',', ' ') }} ₸{% endif %}
+      </span>
+      <span class="muted" style="font-size: .85rem;">{{ course.student_count }} учеников</span>
+    </div>
+  </div>
+</article>

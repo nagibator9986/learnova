@@ -1,0 +1,104 @@
+{% extends "profile/_layout.html" %}
+{% block title %}{{ title }} — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <div>
+    <small class="muted"><a href="{{ url_for('instructor.dashboard') }}">← К списку курсов</a></small>
+    <h1>{{ title }}</h1>
+  </div>
+  {% if course %}
+    <form method="post" action="{{ url_for('instructor.delete_course', course_id=course.id) }}" data-confirm="Удалить курс «{{ course.title }}»? Это действие необратимо.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger btn-sm">Удалить курс</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="grid" style="grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+  <div class="card">
+    <h2 style="font-size: 1.2rem;">Основная информация</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-row">
+        {{ form.title.label }}
+        {{ form.title(placeholder='Например: Основы машинного обучения') }}
+        {% for e in form.title.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-row">
+        {{ form.short_description.label }}
+        {{ form.short_description(placeholder='Одно предложение, которое отражает суть курса') }}
+        {% for e in form.short_description.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-row">
+        {{ form.description.label }}
+        {{ form.description(rows=8, placeholder='Подробное описание: для кого, чему научит, что внутри') }}
+        {% for e in form.description.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="form-row">{{ form.category_id.label }}{{ form.category_id() }}</div>
+        <div class="form-row">{{ form.level.label }}{{ form.level() }}</div>
+        <div class="form-row">{{ form.language.label }}{{ form.language() }}</div>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="form-row">
+          {{ form.price.label }}
+          {{ form.price(step='1') }}
+          <div class="form-help">0 — бесплатный курс</div>
+        </div>
+        <div class="form-row">
+          {{ form.cover.label }}
+          {{ form.cover() }}
+          <div class="form-help">Рекомендуется 1280×720, до 8 МБ</div>
+        </div>
+      </div>
+      <div class="checkbox-row mb-3">{{ form.is_published() }} {{ form.is_published.label }}</div>
+      {{ form.submit(class_='btn btn-primary btn-lg') }}
+    </form>
+  </div>
+
+  <div>
+    {% if course %}
+      <div class="card">
+        <h2 style="font-size: 1.2rem;">Обложка</h2>
+        {% if course.cover_image %}
+          <img src="{{ url_for('static', filename=course.cover_image) }}" style="border-radius: var(--radius); margin-bottom: 12px;">
+        {% else %}
+          <div style="aspect-ratio: 16/9; background: var(--gradient-card); border-radius: var(--radius); display: grid; place-items: center; font-size: 3rem; margin-bottom: 12px;">🎓</div>
+        {% endif %}
+        <small class="muted">Загрузите новую обложку через форму слева.</small>
+      </div>
+
+      <div class="card mt-3">
+        <div class="flex justify-between items-center mb-2">
+          <h2 style="font-size: 1.2rem; margin: 0;">Уроки ({{ course.lesson_count }})</h2>
+          <a href="{{ url_for('instructor.create_lesson', course_id=course.id) }}" class="btn btn-primary btn-sm">+ Урок</a>
+        </div>
+        {% if course.lessons %}
+          {% for lesson in course.lessons %}
+            <div class="flex items-center gap-2" style="padding: 10px 0; border-bottom: 1px solid var(--color-line);">
+              <div class="order" style="width: 26px; height: 26px; border-radius: 50%; background: var(--brand-50); color: var(--brand-700); display: grid; place-items: center; font-size: .75rem; font-weight: 700;">{{ loop.index }}</div>
+              <div style="flex: 1; min-width: 0;">
+                <strong style="font-size: .9rem;">{{ lesson.title }}</strong><br>
+                <small class="muted">{{ lesson.duration_minutes }} мин</small>
+              </div>
+              <a href="{{ url_for('instructor.edit_lesson', course_id=course.id, lesson_id=lesson.id) }}" class="btn btn-ghost btn-sm">✏️</a>
+              <form method="post" action="{{ url_for('instructor.delete_lesson', course_id=course.id, lesson_id=lesson.id) }}" data-confirm="Удалить урок?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-ghost btn-sm" style="color: var(--danger);">🗑</button>
+              </form>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">Пока нет уроков. Добавьте первый!</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="card" style="background: var(--gradient-soft); border: 0;">
+        <h3 style="font-size: 1.05rem;">💡 Совет</h3>
+        <p class="muted" style="font-size: .9rem;">Сначала сохраните основные данные курса — затем сможете добавить уроки и загрузить обложку.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

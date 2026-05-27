@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — {{ APP_NAME }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="auth-brand"><span class="brand-mark">L</span> {{ APP_NAME }}</div>
+    <div>
+      <h1>Присоединяйтесь к Learnova</h1>
+      <p class="auth-quote">Создайте аккаунт за 30 секунд и получите доступ ко всем курсам платформы.</p>
+    </div>
+    <p style="font-size: .85rem; opacity: 0.7;">© {{ current_year }} {{ APP_NAME }}</p>
+  </aside>
+
+  <div class="auth-form-wrap">
+    <div class="auth-form">
+      <h2>Создать аккаунт</h2>
+      <p class="sub">Бесплатно, без скрытых условий</p>
+
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-row">
+          {{ form.full_name.label }}
+          {{ form.full_name(placeholder='Иван Петров', autocomplete='name') }}
+          {% for e in form.full_name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-row">
+          {{ form.email.label }}
+          {{ form.email(placeholder='you@example.com', autocomplete='email') }}
+          {% for e in form.email.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-row">
+          {{ form.role.label }}
+          {{ form.role() }}
+        </div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="form-row">
+            {{ form.password.label }}
+            {{ form.password(placeholder='Минимум 6 символов', autocomplete='new-password') }}
+            {% for e in form.password.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-row">
+            {{ form.confirm.label }}
+            {{ form.confirm(placeholder='Повторите', autocomplete='new-password') }}
+            {% for e in form.confirm.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        {{ form.submit(class_='btn btn-gradient btn-block btn-lg') }}
+      </form>
+
+      <p class="auth-foot">
+        Уже зарегистрированы? <a href="{{ url_for('auth.login') }}">Войти</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

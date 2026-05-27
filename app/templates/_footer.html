@@ -1,0 +1,37 @@
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark">L</span> {{ APP_NAME }}</div>
+        <p style="color: rgba(255,255,255,0.7);">{{ APP_TAGLINE }} — учитесь у лучших преподавателей в своём темпе.</p>
+      </div>
+      <div>
+        <h4>Платформа</h4>
+        <a href="{{ url_for('courses.catalog') }}">Все курсы</a>
+        <a href="{{ url_for('main.about') }}">О нас</a>
+        <a href="{{ url_for('auth.register') }}">Стать инструктором</a>
+      </div>
+      <div>
+        <h4>Аккаунт</h4>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('profile.dashboard') }}">Мой кабинет</a>
+          <a href="{{ url_for('profile.my_courses') }}">Мои курсы</a>
+          <a href="{{ url_for('profile.settings') }}">Настройки</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Войти</a>
+          <a href="{{ url_for('auth.register') }}">Регистрация</a>
+        {% endif %}
+      </div>
+      <div>
+        <h4>Поддержка</h4>
+        <a href="mailto:hello@learnova.edu">hello@learnova.edu</a>
+        <a href="#">Помощь</a>
+        <a href="#">Правила</a>
+      </div>
+    </div>
+    <div class="footer-bot">
+      <span>© {{ current_year }} {{ APP_NAME }}. Все права защищены.</span>
+      <span>Сделано с ❤️ для тех, кто учится.</span>
+    </div>
+  </div>
+</footer>

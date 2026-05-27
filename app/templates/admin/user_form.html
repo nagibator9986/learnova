@@ -1,0 +1,36 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Изменить пользователя — Админ{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <div>
+    <small class="muted"><a href="{{ url_for('admin.users') }}">← К списку пользователей</a></small>
+    <h1>Редактировать: {{ user.full_name }}</h1>
+  </div>
+</div>
+
+<div class="card" style="max-width: 560px;">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-row">
+      {{ form.full_name.label }}
+      {{ form.full_name() }}
+    </div>
+    <div class="form-row">
+      {{ form.email.label }}
+      {{ form.email() }}
+    </div>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-row">
+        {{ form.role.label }}
+        {{ form.role() }}
+      </div>
+      <div class="form-row checkbox-row" style="align-items: end; padding-bottom: 14px;">
+        {{ form.is_active() }} {{ form.is_active.label }}
+      </div>
+    </div>
+    {{ form.submit(class_='btn btn-primary') }}
+    <a href="{{ url_for('admin.users') }}" class="btn btn-ghost">Отмена</a>
+  </form>
+</div>
+{% endblock %}

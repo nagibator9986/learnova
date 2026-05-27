@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dash">
+  <aside class="dash-sidebar">
+    <div style="padding: 0 12px 18px; border-bottom: 1px solid var(--color-line); display: flex; align-items: center; gap: 12px;">
+      <span class="avatar avatar-lg">
+        {% if current_user.avatar %}<img src="{{ url_for('static', filename=current_user.avatar) }}" alt="">{% else %}{{ current_user.initials }}{% endif %}
+      </span>
+      <div style="min-width: 0;">
+        <strong style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ current_user.full_name }}</strong>
+        <small class="muted">{{ {'student': 'Студент', 'instructor': 'Инструктор', 'admin': 'Администратор'}[current_user.role] }}</small>
+      </div>
+    </div>
+
+    <div class="dash-section-title">Кабинет</div>
+    <nav class="dash-nav">
+      <a href="{{ url_for('profile.dashboard') }}" class="{{ 'active' if request.endpoint == 'profile.dashboard' }}">
+        <span class="ico">🏠</span> Обзор
+      </a>
+      <a href="{{ url_for('profile.my_courses') }}" class="{{ 'active' if request.endpoint == 'profile.my_courses' }}">
+        <span class="ico">📚</span> Мои курсы
+      </a>
+      <a href="{{ url_for('profile.settings') }}" class="{{ 'active' if request.endpoint == 'profile.settings' }}">
+        <span class="ico">⚙️</span> Настройки
+      </a>
+    </nav>
+
+    {% if current_user.is_instructor or current_user.is_admin %}
+      <div class="dash-section-title">Преподавание</div>
+      <nav class="dash-nav">
+        <a href="{{ url_for('instructor.dashboard') }}"><span class="ico">🎬</span> Мои курсы</a>
+        <a href="{{ url_for('instructor.create_course') }}"><span class="ico">➕</span> Новый курс</a>
+      </nav>
+    {% endif %}
+
+    {% if current_user.is_admin %}
+      <div class="dash-section-title">Администрирование</div>
+      <nav class="dash-nav">
+        <a href="{{ url_for('admin.dashboard') }}"><span class="ico">📊</span> Дашборд</a>
+        <a href="{{ url_for('admin.users') }}"><span class="ico">👥</span> Пользователи</a>
+        <a href="{{ url_for('admin.courses') }}"><span class="ico">🎓</span> Курсы</a>
+        <a href="{{ url_for('admin.categories') }}"><span class="ico">🗂</span> Категории</a>
+      </nav>
+    {% endif %}
+  </aside>
+
+  <main class="dash-main">
+    {% block dash_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

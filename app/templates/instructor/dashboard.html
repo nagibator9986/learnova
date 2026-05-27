@@ -1,0 +1,80 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Преподавание — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <div>
+    <h1>Преподавание</h1>
+    <p class="muted">Управляйте курсами и следите за прогрессом студентов.</p>
+  </div>
+  <a href="{{ url_for('instructor.create_course') }}" class="btn btn-gradient">+ Новый курс</a>
+</div>
+
+<div class="stats-grid mb-4">
+  <div class="stat-card">
+    <div class="accent">🎓</div>
+    <div class="label">Всего курсов</div>
+    <div class="value">{{ courses|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="accent">✅</div>
+    <div class="label">Опубликованных</div>
+    <div class="value">{{ published }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="accent">👥</div>
+    <div class="label">Учеников</div>
+    <div class="value">{{ total_students }}</div>
+  </div>
+</div>
+
+{% if courses %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Курс</th>
+          <th>Категория</th>
+          <th>Уроков</th>
+          <th>Учеников</th>
+          <th>Рейтинг</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          <tr>
+            <td>
+              <strong>{{ c.title }}</strong><br>
+              <small class="muted">{{ c.created_at.strftime('%d.%m.%Y') }}</small>
+            </td>
+            <td>{{ c.category.name if c.category else '—' }}</td>
+            <td>{{ c.lesson_count }}</td>
+            <td>{{ c.student_count }}</td>
+            <td>{{ c.average_rating or '—' }}</td>
+            <td>
+              {% if c.is_published %}
+                <span class="chip chip-success">Опубликован</span>
+              {% else %}
+                <span class="chip chip-warning">Черновик</span>
+              {% endif %}
+            </td>
+            <td class="table-actions">
+              <a href="{{ url_for('instructor.edit_course', course_id=c.id) }}" class="btn btn-outline btn-sm">Редактировать</a>
+              <a href="{{ url_for('courses.detail', slug=c.slug) }}" class="btn btn-ghost btn-sm">Открыть</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="emoji">🎬</div>
+    <h3>Создайте свой первый курс</h3>
+    <p>Поделитесь знаниями и зарабатывайте на платформе Learnova.</p>
+    <a href="{{ url_for('instructor.create_course') }}" class="btn btn-gradient mt-2">Создать курс</a>
+  </div>
+{% endif %}
+{% endblock %}

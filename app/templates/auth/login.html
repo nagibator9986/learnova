@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Вход — {{ APP_NAME }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="auth-brand"><span class="brand-mark">L</span> {{ APP_NAME }}</div>
+    <div>
+      <h1>С возвращением!</h1>
+      <p class="auth-quote">Тысячи учеников уже учатся на платформе. Войдите, чтобы продолжить путь.</p>
+    </div>
+    <p style="font-size: .85rem; opacity: 0.7;">© {{ current_year }} {{ APP_NAME }}</p>
+  </aside>
+
+  <div class="auth-form-wrap">
+    <div class="auth-form">
+      <h2>Войти в аккаунт</h2>
+      <p class="sub">Введите ваши учётные данные</p>
+
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-row">
+          {{ form.email.label }}
+          {{ form.email(placeholder='you@example.com', autocomplete='email') }}
+          {% for e in form.email.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-row">
+          {{ form.password.label }}
+          {{ form.password(placeholder='••••••••', autocomplete='current-password') }}
+          {% for e in form.password.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="checkbox-row mb-3">
+          {{ form.remember() }}
+          {{ form.remember.label }}
+        </div>
+        {{ form.submit(class_='btn btn-gradient btn-block btn-lg') }}
+      </form>
+
+      <p class="auth-foot">
+        Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

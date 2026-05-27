@@ -1,0 +1,79 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Мой кабинет — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <div>
+    <h1>Здравствуйте, {{ current_user.full_name.split()[0] }}! 👋</h1>
+    <p class="muted">Продолжайте обучение с того места, где остановились.</p>
+  </div>
+  <a href="{{ url_for('courses.catalog') }}" class="btn btn-gradient">Найти курс</a>
+</div>
+
+<div class="stats-grid mb-4">
+  <div class="stat-card">
+    <div class="accent">📚</div>
+    <div class="label">Всего курсов</div>
+    <div class="value">{{ enrollments|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="accent">🚀</div>
+    <div class="label">В процессе</div>
+    <div class="value">{{ in_progress|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="accent">🏆</div>
+    <div class="label">Завершено</div>
+    <div class="value">{{ completed|length }}</div>
+  </div>
+</div>
+
+<h2>Продолжить обучение</h2>
+{% if in_progress %}
+  <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+    {% for e in in_progress %}
+      <a href="{{ url_for('courses.learn', slug=e.course.slug) }}" class="card card-hover" style="text-decoration: none; color: inherit; padding: 0; overflow: hidden;">
+        <div style="aspect-ratio: 16/9; background: var(--gradient-card); position: relative;">
+          {% if e.course.cover_image %}
+            <img src="{{ url_for('static', filename=e.course.cover_image) }}" style="width:100%; height:100%; object-fit: cover;">
+          {% else %}
+            <div style="display: grid; place-items: center; height: 100%; font-size: 3.5rem;">{{ e.course.category.icon if e.course.category else '🎓' }}</div>
+          {% endif %}
+        </div>
+        <div style="padding: 18px;">
+          <h3 style="font-size: 1.05rem; margin-bottom: 8px;">{{ e.course.title }}</h3>
+          <small class="muted">{{ e.course.instructor.full_name }}</small>
+          <div class="mt-2">
+            <div class="flex items-center gap-2">
+              <div class="progress" style="flex: 1;"><span style="width: {{ e.progress_percent }}%"></span></div>
+              <strong style="font-size: .85rem;">{{ e.progress_percent }}%</strong>
+            </div>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="emoji">📖</div>
+    <h3>Пока вы не записаны ни на один курс</h3>
+    <p>Откройте каталог и выберите первый курс для обучения.</p>
+    <a href="{{ url_for('courses.catalog') }}" class="btn btn-gradient mt-2">Открыть каталог</a>
+  </div>
+{% endif %}
+
+{% if completed %}
+  <h2 class="mt-4">Завершённые курсы</h2>
+  <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+    {% for e in completed %}
+      <a href="{{ url_for('courses.detail', slug=e.course.slug) }}" class="card card-hover" style="text-decoration: none; color: inherit;">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="chip chip-success">✓ Завершён</span>
+        </div>
+        <h3 style="font-size: 1.05rem;">{{ e.course.title }}</h3>
+        <small class="muted">{{ e.course.instructor.full_name }}</small>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

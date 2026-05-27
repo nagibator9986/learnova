@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}О платформе — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding: 80px 0 60px;">
+  <div class="container">
+    <span class="chip">О нас</span>
+    <h1 class="mt-2" style="max-width: 720px;">
+      Мы строим <span class="gradient-text">пространство роста</span> — для каждого, кто учится.
+    </h1>
+    <p style="max-width: 720px; font-size: 1.1rem;">
+      {{ APP_NAME }} — это образовательная платформа нового поколения. Мы соединяем людей,
+      которые хотят развиваться, с экспертами, которые умеют объяснять понятно и интересно.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid" style="grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center;">
+      <div>
+        <span class="eyebrow">Наша миссия</span>
+        <h2>Сделать качественное образование доступным каждому</h2>
+        <p>Мы верим, что обучение — это не привилегия, а право. Поэтому строим платформу, где знания подаются ясно, увлечённо и без лишней воды.</p>
+        <p>Каждый курс на {{ APP_NAME }} проходит экспертную проверку, а инструкторы — это практикующие специалисты, которые делятся реальным опытом.</p>
+      </div>
+      <div class="card" style="background: var(--gradient-soft); border: 0;">
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="stat-card"><div class="label">Курсов</div><div class="value">120+</div></div>
+          <div class="stat-card"><div class="label">Учеников</div><div class="value">15K+</div></div>
+          <div class="stat-card"><div class="label">Инструкторов</div><div class="value">80+</div></div>
+          <div class="stat-card"><div class="label">Сертификатов</div><div class="value">4.2K</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background: var(--color-surface);">
+  <div class="container">
+    <div class="section-heading text-center" style="justify-content: center; flex-direction: column; align-items: center;">
+      <span class="eyebrow">Ценности</span>
+      <h2>Что нас отличает</h2>
+    </div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+      <div class="card">
+        <div style="font-size: 2rem;">🌱</div>
+        <h3 style="font-size: 1.15rem;">Рост каждый день</h3>
+        <p class="muted">Мы помогаем превращать сложное в простое — шаг за шагом.</p>
+      </div>
+      <div class="card">
+        <div style="font-size: 2rem;">🤝</div>
+        <h3 style="font-size: 1.15rem;">Сообщество</h3>
+        <p class="muted">Учиться вместе — быстрее и веселее. Учеников и преподавателей объединяет одна цель.</p>
+      </div>
+      <div class="card">
+        <div style="font-size: 2rem;">🎯</div>
+        <h3 style="font-size: 1.15rem;">Качество</h3>
+        <p class="muted">Только проверенные курсы. Никаких «10 курсов за выходные» — глубина важнее.</p>
+      </div>
+      <div class="card">
+        <div style="font-size: 2rem;">💡</div>
+        <h3 style="font-size: 1.15rem;">Открытость</h3>
+        <p class="muted">Мы любим вопросы, обратную связь и новые идеи. Платформа растёт вместе с вами.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

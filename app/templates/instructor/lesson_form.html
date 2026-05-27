@@ -1,0 +1,50 @@
+{% extends "profile/_layout.html" %}
+{% block title %}{{ title }} — {{ APP_NAME }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <div>
+    <small class="muted"><a href="{{ url_for('instructor.edit_course', course_id=course.id) }}">← {{ course.title }}</a></small>
+    <h1>{{ title }}</h1>
+  </div>
+</div>
+
+<div class="card" style="max-width: 760px;">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-row">
+      {{ form.title.label }}
+      {{ form.title(placeholder='Например: Введение в нейросети') }}
+      {% for e in form.title.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="form-row">
+      {{ form.description.label }}
+      {{ form.description(rows=2, placeholder='Краткое описание (1–2 предложения)') }}
+    </div>
+    <div class="form-row">
+      {{ form.video_url.label }}
+      {{ form.video_url(placeholder='https://www.youtube.com/watch?v=...') }}
+      <div class="form-help">Поддерживаются ссылки YouTube и Vimeo. Можно оставить пустым.</div>
+      {% for e in form.video_url.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="form-row">
+      {{ form.content.label }}
+      {{ form.content(rows=8, placeholder='Текст урока, конспект, ссылки, материалы…') }}
+      <div class="form-help">Поддерживается HTML.</div>
+    </div>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-row">
+        {{ form.duration_minutes.label }}
+        {{ form.duration_minutes() }}
+      </div>
+      <div class="form-row">
+        {{ form.order.label }}
+        {{ form.order() }}
+      </div>
+    </div>
+    <div class="checkbox-row mb-3">{{ form.is_free_preview() }} {{ form.is_free_preview.label }}</div>
+    {{ form.submit(class_='btn btn-primary btn-lg') }}
+    <a href="{{ url_for('instructor.edit_course', course_id=course.id) }}" class="btn btn-ghost">Отмена</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="chip">🚀 Новая версия Learnova уже здесь</span>
+      <h1 class="mt-2">
+        Учитесь смело. <br>
+        <span class="gradient-text">Растите как звезда.</span>
+      </h1>
+      <p>{{ APP_NAME }} объединяет лучших преподавателей и практические курсы в одном пространстве. Учитесь в своём темпе — от первого урока до сертификата.</p>
+      <div class="flex gap-2 mt-3">
+        <a href="{{ url_for('courses.catalog') }}" class="btn btn-gradient btn-lg">Смотреть курсы</a>
+        {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline btn-lg">Начать бесплатно</a>
+        {% endif %}
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>{{ stats.courses }}+</strong><span>курсов</span></div>
+        <div class="hero-stat"><strong>{{ stats.students }}+</strong><span>учеников</span></div>
+        <div class="hero-stat"><strong>{{ stats.instructors }}+</strong><span>инструкторов</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <div class="floating fc-1">
+          <span class="fc-badge">📚 Frontend</span>
+          <h3 style="margin: 10px 0 4px; font-size: 1.05rem;">Mastering React</h3>
+          <small class="muted">12 уроков · 4ч 30м</small>
+          <div class="fc-progress"><span style="width: 75%"></span></div>
+          <small class="muted">75% пройдено</small>
+        </div>
+        <div class="floating fc-2">
+          <span class="fc-badge" style="background: #ffeaf2; color: var(--accent-pink);">🎨 Design</span>
+          <h3 style="margin: 10px 0 4px; font-size: 1.05rem;">UI/UX основы</h3>
+          <small class="muted">Анна Левина</small>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="stars sm">★★★★★</span>
+            <small class="muted">4.9 (218)</small>
+          </div>
+        </div>
+        <div class="floating fc-3" style="text-align: center;">
+          <div style="font-size: 2rem;">🎓</div>
+          <strong style="display:block; font-size: .9rem;">Сертификат получен</strong>
+          <small class="muted">Поздравляем!</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Категории</span>
+        <h2>Выберите направление</h2>
+      </div>
+      <a href="{{ url_for('courses.catalog') }}" class="btn btn-ghost btn-sm">Все курсы →</a>
+    </div>
+    <div class="cat-grid">
+      {% for cat in categories %}
+        <a href="{{ url_for('courses.catalog', category=cat.slug) }}" class="cat-tile">
+          <div class="icon">{{ cat.icon }}</div>
+          <strong>{{ cat.name }}</strong>
+          <small>{{ cat.courses|length }} курсов</small>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section" style="background: var(--color-surface);">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Свежие курсы</span>
+        <h2>Учитесь у лучших</h2>
+      </div>
+      <a href="{{ url_for('courses.catalog') }}" class="btn btn-outline btn-sm">Каталог →</a>
+    </div>
+    <div class="course-grid">
+      {% for course in featured %}
+        {% include "_course_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Почему Learnova</span>
+        <h2>Всё для эффективного обучения</h2>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+      <div class="card card-hover">
+        <div style="font-size: 2rem; margin-bottom: 12px;">⚡</div>
+        <h3 style="font-size: 1.15rem;">Учитесь в своём темпе</h3>
+        <p class="muted">Получите пожизненный доступ к курсам и проходите их когда удобно — без жёстких сроков.</p>
+      </div>
+      <div class="card card-hover">
+        <div style="font-size: 2rem; margin-bottom: 12px;">🎯</div>
+        <h3 style="font-size: 1.15rem;">Практика, а не теория</h3>
+        <p class="muted">Каждый урок построен вокруг реальных задач: вы сразу применяете знания на практике.</p>
+      </div>
+      <div class="card card-hover">
+        <div style="font-size: 2rem; margin-bottom: 12px;">👨‍🏫</div>
+        <h3 style="font-size: 1.15rem;">Эксперты-преподаватели</h3>
+        <p class="muted">Курсы создают специалисты, активно работающие в индустрии — никакой устаревшей теории.</p>
+      </div>
+      <div class="card card-hover">
+        <div style="font-size: 2rem; margin-bottom: 12px;">🏆</div>
+        <h3 style="font-size: 1.15rem;">Прогресс и достижения</h3>
+        <p class="muted">Отслеживайте прохождение каждого урока и получайте признание за завершённые курсы.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if top_instructors %}
+<section class="section" style="background: var(--color-surface);">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Преподаватели</span>
+        <h2>Учитесь у лидеров отрасли</h2>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+      {% for instructor, count in top_instructors %}
+        <div class="card text-center card-hover">
+          <span class="avatar avatar-xl" style="margin: 0 auto 14px;">
+            {% if instructor.avatar %}<img src="{{ url_for('static', filename=instructor.avatar) }}" alt="">{% else %}{{ instructor.initials }}{% endif %}
+          </span>
+          <h3 style="font-size: 1.1rem;">{{ instructor.full_name }}</h3>
+          <small class="muted">{{ count }} курсов · Инструктор</small>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="background: var(--gradient-hero); color: white; text-align: center; padding: 60px 40px; border: 0;">
+      <h2 style="color: white; font-size: 2.4rem;">Готовы начать?</h2>
+      <p style="color: rgba(255,255,255,0.9); font-size: 1.15rem; max-width: 540px; margin: 0 auto 28px;">
+        Присоединяйтесь к тысячам учеников, которые уже изменили свою карьеру вместе с {{ APP_NAME }}.
+      </p>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('courses.catalog') }}" class="btn btn-lg" style="background: white; color: var(--brand-700);">Найти курс</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-lg" style="background: white; color: var(--brand-700);">Создать аккаунт бесплатно</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

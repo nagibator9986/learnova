@@ -1,0 +1,63 @@
+{% extends "profile/_layout.html" %}
+{% block title %}Категории — Админ{% endblock %}
+
+{% block dash_content %}
+<div class="dash-page-head">
+  <h1>Категории</h1>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 2fr; gap: 24px; align-items: start;">
+  <div class="card">
+    <h2 style="font-size: 1.2rem;">Создать категорию</h2>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-row">
+        {{ form.name.label }}
+        {{ form.name(placeholder='Например: Программирование') }}
+        {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-row">
+        {{ form.icon.label }}
+        {{ form.icon() }}
+        <div class="form-help">Эмодзи или короткий код</div>
+        {% for e in form.icon.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-row">
+        {{ form.description.label }}
+        {{ form.description() }}
+        {% for e in form.description.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class_='btn btn-primary btn-block') }}
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size: 1.2rem;">Существующие ({{ categories|length }})</h2>
+    {% if categories %}
+      <div class="table-wrap" style="border: 0;">
+        <table class="table">
+          <thead><tr><th>Иконка</th><th>Название</th><th>Slug</th><th>Курсов</th><th></th></tr></thead>
+          <tbody>
+            {% for c in categories %}
+              <tr>
+                <td style="font-size: 1.4rem;">{{ c.icon }}</td>
+                <td><strong>{{ c.name }}</strong><br><small class="muted">{{ c.description }}</small></td>
+                <td><code>{{ c.slug }}</code></td>
+                <td>{{ c.courses|length }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.delete_category', category_id=c.id) }}" data-confirm="Удалить категорию?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost btn-sm" style="color: var(--danger);">🗑</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">Категорий пока нет.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

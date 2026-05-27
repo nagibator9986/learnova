@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Каталог курсов — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-tight" style="background: var(--gradient-soft); padding-top: 60px;">
+  <div class="container">
+    <span class="eyebrow">Каталог</span>
+    <h1>Найдите курс для роста</h1>
+    <p style="max-width: 640px;">{{ pagination.total }} {{ 'курс' if pagination.total == 1 else 'курсов' }} ждут вас. Используйте фильтры, чтобы найти то, что нужно именно вам.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <form method="get" class="filter-bar">
+      <div>
+        <label>Поиск</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="Что хотите изучить?">
+      </div>
+      <div>
+        <label>Категория</label>
+        <select name="category">
+          <option value="">Все категории</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {{ 'selected' if cat.slug == active_category }}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Уровень</label>
+        <select name="level">
+          <option value="">Любой</option>
+          {% for v, label in levels %}
+            <option value="{{ v }}" {{ 'selected' if v == active_level }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Сортировка</label>
+        <select name="sort">
+          <option value="newest" {{ 'selected' if active_sort == 'newest' }}>Новые</option>
+          <option value="title" {{ 'selected' if active_sort == 'title' }}>По названию</option>
+          <option value="price_low" {{ 'selected' if active_sort == 'price_low' }}>Цена ↑</option>
+          <option value="price_high" {{ 'selected' if active_sort == 'price_high' }}>Цена ↓</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Применить</button>
+    </form>
+
+    {% if courses %}
+      <div class="course-grid">
+        {% for course in courses %}
+          {% include "_course_card.html" %}
+        {% endfor %}
+      </div>
+      {% include "_pagination.html" %}
+    {% else %}
+      <div class="empty">
+        <div class="emoji">🔎</div>
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить параметры фильтров или поискать что-то другое.</p>
+        <a href="{{ url_for('courses.catalog') }}" class="btn btn-outline">Сбросить фильтры</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
